@@ -1,11 +1,10 @@
 
 import React, { memo } from 'react';
-import { View, Pressable, Text, StyleSheet } from 'react-native';
+import { View, Pressable, StyleSheet } from 'react-native';
 import { Play, Tv, Settings, Home } from 'lucide-react-native';
 import { NavTab } from '../types';
-import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 
 interface BottomNavProps {
@@ -23,7 +22,6 @@ const BottomNav: React.FC<BottomNavProps> = ({ activeTab, setActiveTab, onHomeCl
 
   const handleTabClick = (tab: NavTab, index: number) => {
     if (tab === activeTab) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     
     scaleValues[index].value = withSpring(0.8, { damping: 15, stiffness: 500 }, () => {
         scaleValues[index].value = withSpring(1);

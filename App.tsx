@@ -1,7 +1,6 @@
 
 import 'react-native-gesture-handler';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-// FIX: Import Image from react-native
 import { SafeAreaView, ScrollView, View, ActivityIndicator, Text, StatusBar, StyleSheet, Image } from 'react-native';
 import tw from 'twrnc';
 import MovieHero from './components/MovieHero';
@@ -13,7 +12,7 @@ import SettingsView from './components/SettingsView';
 import SearchHeader from './components/SearchHeader';
 import SearchOverlay from './components/SearchOverlay';
 import Toast, { ToastType } from './components/Toast';
-import HapticButton from './components/HapticButton';
+import AnimatedPressable from './components/AnimatedPressable';
 import DebugOverlay from './components/DebugOverlay';
 import { MOVIES as INITIAL_MOVIES } from './data';
 import { Movie, NavTab, CloudConnection, HomeScreenRow, RowID } from './types';
@@ -111,11 +110,10 @@ const App: React.FC = () => {
     newReleases: movies.filter(m => m.category === 'movie'),
     cloudStreams: movies.filter(m => m.category === 'cloud'),
     mustWatch: movies.filter(m => m.category === 'tv'),
-    watchlist: movies.filter(m => m.watchedProgress !== undefined && m.watchedProgress > 0),
   }), [movies]);
   
   const rowDataMap: Record<RowID, { title: string; data: Movie[], action?: () => void }> = {
-    recentlyPlayed: { title: "Recently Played", data: filteredMoviesByRow.recentlyPlayed, action: () => setActiveTab('Watch') },
+    recentlyPlayed: { title: "Recently Played", data: filteredMoviesByRow.recentlyPlayed, action: () => setActiveTab('Library') },
     newReleases: { title: "New Releases", data: filteredMoviesByRow.newReleases, action: () => setActiveTab('Library') },
     cloudStreams: { title: "Cloud Streams", data: filteredMoviesByRow.cloudStreams, action: () => setActiveTab('Library') },
     mustWatch: { title: "Must-Watch TV", data: filteredMoviesByRow.mustWatch, action: () => setActiveTab('Library') },
@@ -139,9 +137,9 @@ const App: React.FC = () => {
                   <View key={rowConfig.id} style={tw`pl-6 pr-4`}>
                     <View style={tw`flex-row items-center justify-between mb-5 pr-2`}>
                       <Text style={tw`text-xl font-black tracking-tight text-white/90 uppercase italic`}>{row.title}</Text>
-                      <HapticButton onPress={row.action} style={tw`p-1.5 rounded-full`}>
+                      <AnimatedPressable onPress={row.action} style={tw`p-1.5 rounded-full`}>
                         <ChevronRight size={18} color="rgba(255,255,255,0.7)" />
-                      </HapticButton>
+                      </AnimatedPressable>
                     </View>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={tw`gap-4`} style={tw`-mx-6 px-6`}>
                       {row.data.map(movie => <MovieCard key={movie.id} movie={movie} onPress={() => setSelectedMovie(movie)} />)}
@@ -161,12 +159,6 @@ const App: React.FC = () => {
         <StatusBar barStyle="light-content" />
         <View style={tw`items-center gap-8`}>
           <ActivityIndicator size="large" color="#e4e4e7" />
-          <View style={tw`items-center gap-2`}>
-            <View style={tw`w-48 h-1 bg-zinc-900 rounded-full overflow-hidden`}>
-               <View style={tw`h-full bg-zinc-400 w-full`} />
-            </View>
-            <Text style={tw`text-[10px] font-black tracking-[0.5em] text-zinc-600`}>SYNCING ENGINE</Text>
-          </View>
         </View>
       </View>
     );
@@ -175,14 +167,15 @@ const App: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <SearchHeader onSearch={setSearchQuery} onClose={() => setIsSearchOpen(false)} isSearching={isScanning} />
-      {isSearchOpen && <SearchOverlay isOpen={isSearchOpen} initialQuery={searchQuery} onClose={() => setIsSearchOpen(false)} onSelectMovie={setSelectedMovie} />}
-      {selectedMovie && <MovieDetails movie={selectedMovie} onClose={() => setSelectedMovie(null)} />}
-      <DebugOverlay isOpen={isDebugOpen} onClose={() => setIsDebugOpen(false)} movies={movies} cloudConnections={cloudConnections} activeTab={activeTab} />
+      <SearchHeader onSearchFocus={() => setIsSearchOpen(true)} isSearching={isScanning} />
       
       <ScrollView ref={mainScrollRef} style={styles.container} showsVerticalScrollIndicator={false}>
           {renderTabContent()}
       </ScrollView>
+      
+      {isSearchOpen && <SearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} onSelectMovie={setSelectedMovie} />}
+      {selectedMovie && <MovieDetails movie={selectedMovie} onClose={() => setSelectedMovie(null)} />}
+      <DebugOverlay isOpen={isDebugOpen} onClose={() => setIsDebugOpen(false)} movies={movies} cloudConnections={cloudConnections} activeTab={activeTab} />
 
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} onHomeClick={handleHomeClick} />
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}

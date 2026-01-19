@@ -33,8 +33,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-av",
-      "expo-haptics"
+      "expo-av"
     ],
     "main": "App.tsx",
     "extra": {

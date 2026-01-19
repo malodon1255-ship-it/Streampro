@@ -1,16 +1,18 @@
 
 import React, { useState, useMemo, memo } from 'react';
-import { Cloud, LayoutGrid } from 'lucide-react';
+import { View, Text, Pressable, ScrollView } from 'react-native';
+import { Cloud, LayoutGrid } from 'lucide-react-native';
 import { Movie, CloudConnection } from '../types';
 import MovieCard from './MovieCard';
 import CloudHub from './CloudHub';
+import tw from 'twrnc';
+import AnimatedPressable from './AnimatedPressable';
 
 interface FullLibraryProps {
   movies: Movie[];
   onSelectMovie: (movie: Movie) => void;
   selectedGenre?: string | null;
   onSetGenre?: (genre: string | null) => void;
-  onClearGenre?: () => void;
   cloudConnections: CloudConnection[];
   onToggleCloud: (provider: 'google' | 'onedrive') => void;
   isScanning?: boolean;
@@ -31,17 +33,6 @@ const FullLibrary: React.FC<FullLibraryProps> = ({
   cloudConnections, onToggleCloud, isScanning, scanningFile
 }) => {
   const [showCloudHub, setShowCloudHub] = useState(false);
-  const [poppingFilter, setPoppingFilter] = useState<string | null>(null);
-  const [isCloudButtonPopping, setIsCloudButtonPopping] = useState(false);
-
-  const triggerHaptic = () => {
-    if ('vibrate' in navigator) navigator.vibrate(10);
-  };
-  
-  const handlePop = (setter: React.Dispatch<React.SetStateAction<any>>, value: any) => {
-    setter(value);
-    setTimeout(() => setter(null), 400);
-  };
 
   const filteredMovies = useMemo(() => {
     if (!selectedGenre) return movies;
@@ -53,65 +44,62 @@ const FullLibrary: React.FC<FullLibraryProps> = ({
   }, [movies, selectedGenre]);
 
   return (
-    <div className="w-full min-h-screen pt-36 pb-44 animate-in fade-in slide-in-from-bottom-2 duration-500 overflow-y-auto gpu-accelerated">
-      <div className="px-6 space-y-8">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <h1 className="text-4xl font-black italic uppercase tracking-tighter text-white/90">Library</h1>
-              <p className="text-zinc-500 text-sm font-medium">Explore your collection</p>
-            </div>
-            <button 
-              onClick={() => { 
-                triggerHaptic(); 
-                setShowCloudHub(!showCloudHub);
-                setIsCloudButtonPopping(true);
-                setTimeout(() => setIsCloudButtonPopping(false), 400);
-              }}
-              className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-500 relative overflow-hidden glass-shine-fast ${showCloudHub ? 'bg-white text-zinc-950 shadow-[0_0_20px_white]' : 'bg-white/5 text-zinc-400 border border-white/10'} ${isCloudButtonPopping ? 'animate-pop' : ''}`}
+    <View style={tw`w-full min-h-screen pt-36 pb-44`}>
+      <View style={tw`px-6 gap-8`}>
+        <View style={tw`flex-col gap-3`}>
+          <View style={tw`flex-row items-center justify-between`}>
+            <View style={tw`gap-1`}>
+              <Text style={tw`text-4xl font-black italic uppercase tracking-tighter text-white/90`}>Library</Text>
+              <Text style={tw`text-zinc-500 text-sm font-medium`}>Explore your collection</Text>
+            </View>
+            <AnimatedPressable 
+              onPress={() => setShowCloudHub(!showCloudHub)}
+              style={tw.style(`w-14 h-14 rounded-2xl items-center justify-center transition-all duration-500`, showCloudHub ? 'bg-white' : 'bg-white/5 border border-white/10')}
             >
-              {showCloudHub ? <LayoutGrid size={24} /> : <Cloud size={24} />}
-            </button>
-          </div>
+              {showCloudHub ? <LayoutGrid size={24} color="#09090b" /> : <Cloud size={24} color="#a1a1aa" />}
+            </AnimatedPressable>
+          </View>
 
           {!showCloudHub && (
-            <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-6 px-6 py-2">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={tw`gap-2 py-2`} style={tw`-mx-6 px-6`}>
               {CATEGORIES.map((cat) => (
-                <button
+                <AnimatedPressable
                   key={cat.label}
-                  onClick={() => { 
-                    triggerHaptic(); 
-                    if(onSetGenre) onSetGenre(cat.value);
-                    handlePop(setPoppingFilter, cat.label);
-                  }}
-                  className={`shrink-0 px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 border ${
+                  onPress={() => onSetGenre?.(cat.value)}
+                  style={tw.style(`shrink-0 px-5 py-2.5 rounded-2xl border`, 
                     (selectedGenre === cat.value) || (selectedGenre === null && cat.value === null)
-                      ? 'bg-white text-zinc-950 border-white'
-                      : 'bg-white/5 text-zinc-400 border-white/10'
-                  } ${poppingFilter === cat.label ? 'animate-pop' : ''}`}
+                      ? 'bg-white border-white'
+                      : 'bg-white/5 border-white/10'
+                  )}
                 >
-                  {cat.label}
-                </button>
+                  <Text style={tw.style(`text-xs font-black uppercase tracking-widest`,
+                    (selectedGenre === cat.value) || (selectedGenre === null && cat.value === null) ? 'text-zinc-950' : 'text-zinc-400'
+                  )}>
+                    {cat.label}
+                  </Text>
+                </AnimatedPressable>
               ))}
-            </div>
+            </ScrollView>
           )}
-        </div>
+        </View>
 
         {showCloudHub ? (
           <CloudHub connections={cloudConnections} onToggle={onToggleCloud} isScanning={isScanning} scanningFile={scanningFile} />
         ) : filteredMovies.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8">
+          <View style={tw`flex-row flex-wrap -mx-2`}>
              {filteredMovies.map(movie => (
-               <MovieCard key={movie.id} movie={movie} onClick={() => onSelectMovie(movie)} />
+               <View key={movie.id} style={tw`w-1/2 p-2`}>
+                 <MovieCard movie={movie} onPress={() => onSelectMovie(movie)} />
+               </View>
              ))}
-          </div>
+          </View>
         ) : (
-          <div className="py-20 text-center opacity-40">
-             <p className="text-zinc-500 font-medium italic">Empty</p>
-          </div>
+          <View style={tw`py-20 items-center opacity-40`}>
+             <Text style={tw`text-zinc-500 font-medium italic`}>Empty</Text>
+          </View>
         )}
-      </div>
-    </div>
+      </View>
+    </View>
   );
 };
 

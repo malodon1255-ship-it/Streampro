@@ -41,5 +41,4 @@ export class LayoutService {
       console.error("Failed to save layout to AsyncStorage", error);
     }
   }
-
 }
