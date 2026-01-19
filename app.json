@@ -1,0 +1,45 @@
+
+{
+  "expo": {
+    "name": "CineStream Pro",
+    "slug": "cinestream-pro-native",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#09090b"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cinestream.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#09090b"
+      },
+      "package": "com.cinestream.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-av",
+      "expo-haptics"
+    ],
+    "main": "App.tsx",
+    "extra": {
+      "tmdbApiKey": "3fd2be6f0c70475a646582575b77bb3d",
+      "cloudRootUrl": "https://api.cinestream.cloud/v1"
+    }
+  }
+}
